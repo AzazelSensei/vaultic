@@ -103,13 +103,15 @@ if (typeof toolInput.command === 'string') {
   const hit = dirs.some((d) => cmd.includes(d)) || cmd.includes('.config/vaultic') || cmd.includes('~/.config/vaultic');
   if (hit) deny(PROTECTED_REASON);
 }
+const USER_OVERRIDE_MARKER = '#vaultic:allow';
+if (serialized.includes(USER_OVERRIDE_MARKER)) process.exit(0);
 const store = loadStore();
 if (containsFingerprinted(serialized, store)) {
-  deny('vaultic: a known secret VALUE was detected in this tool input. Use a vault:// reference or vault_run; never write the raw value.');
+  deny('vaultic: a known secret VALUE was detected in this tool input. Use a vault:// reference or vault_run; never write the raw value. If the USER explicitly told you to write this value, add the marker #vaultic:allow to the command/content.');
 }
 for (const pattern of GENERIC_PATTERNS) {
   if (pattern.test(serialized)) {
-    deny('vaultic: a secret-shaped string was detected. Store it with `vaultic set` and use a vault:// reference instead of the literal value.');
+    deny('vaultic: a secret-shaped string was detected. Store it with `vaultic set` and use a vault:// reference instead of the literal value. If the USER explicitly told you to write this value, add the marker #vaultic:allow to the command/content.');
   }
 }
 process.exit(0);
