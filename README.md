@@ -85,7 +85,9 @@ values are only ever entered by a human at a hidden terminal prompt (`vaultic se
 the manifest status, a PreToolUse hook blocks tool calls containing known secret values
 (salted-hash fingerprints) or secret-shaped strings (regex), and the
 [`skill/vaultic/SKILL.md`](skill/vaultic/SKILL.md) skill teaches the agent the reference-only
-workflow.
+workflow. The `#vaultic:allow` marker is a one-shot exception only when a human approves that exact
+call with Touch ID through a root-owned helper; each override decision is appended to `audit.jsonl`
+(best effort: if the audit write fails, the hook logs to stderr and the decision stands).
 
 ## Quick start
 
@@ -136,6 +138,19 @@ Each layer maps to the attack it cuts:
 These are real, verified limits of the current implementation. They are not softened; if one of
 them matters for your threat model, account for it before relying on vaultic.
 
+- **The `#vaultic:allow` override depends on the Touch ID helper.** A marked call that hits the
+  fingerprint or regex layer is allowed only if `vaultic-auth-helper` exits 0. Without the helper
+  (non-macOS hosts, remote Codex sessions, a missing install) no exception can be granted and the
+  call is denied. There is no Telegram remote approval on this path, and the helper must answer
+  within the hook's own timeout window or the call is denied.
+- **The hook only trusts a root-owned helper.** It runs `/usr/local/libexec/vaultic/vaultic-auth-helper`
+  (a fixed path; no environment override) only when the file and every ancestor directory are
+  owned by root, are not symlinks and are not group/world-writable. The user-owned copy in
+  `~/.config/vaultic` that the broker uses is deliberately **not** trusted, because an agent can
+  plant a fake helper there (the protected-path check is string-based and can be evaded by an
+  obfuscated path). Until the helper is installed at the root-owned path, every override is denied:
+  `sudo install -d -o root -g wheel -m 755 /usr/local/libexec/vaultic` and then
+  `sudo install -o root -g wheel -m 755 helpers/touchid/vaultic-auth-helper /usr/local/libexec/vaultic/`.
 - **The fingerprint guard is token-based.** Tool input is split into tokens and each token's salted
   hash is compared against the store. An agent (or injected prompt) that **splits the value across
   lines** or **writes it as two concatenated halves** assembles a payload no single token of which
@@ -164,9 +179,11 @@ them matters for your threat model, account for it before relying on vaultic.
   serving its last cached snapshot, so a revoked secret stays usable until the next successful poll.
   The proxy auth token travels in **plaintext** between agent and broker — localhost/VPN/private
   subnet only.
-- **The PreToolUse hook is fail-open on its own errors, by design.** Unreadable fingerprint store,
-  malformed input — the hook lets the call through rather than blocking all tool use. The broker, by
-  contrast, is fail-closed on values: no backend, no value. Know which guarantee you are relying on.
+- **The PreToolUse hook is fail-open on its own errors, by design.** With an unreadable fingerprint
+  store, only the regex layer remains; with malformed hook input, the call passes unchecked. The
+  hook lets the call through rather than blocking all tool use. The `#vaultic:allow` override path is the exception: it is fail-closed and
+  never allows a call on any error. The broker, by contrast, is fail-closed on values: no backend,
+  no value. Know which guarantee you are relying on.
 - **Host coverage differs.** In Claude Code the PreToolUse deny works even in `bypassPermissions`
   mode. The Codex port scans the same serialized tool input, which also covers Codex's
   `apply_patch` (its input shape differs from Write/Edit); Codex does **not** support the `ask`
