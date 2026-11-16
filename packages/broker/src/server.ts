@@ -3,13 +3,13 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import * as z from 'zod';
 import { join } from 'node:path';
-import { homedir } from 'node:os';
 import { FingerprintStore, loadManifest } from '@vaultic/shared';
 import type { VaultBackend } from './backend.js';
 import { InfisicalBackend } from './infisical.js';
 import { loadConfig, loadCredentials, configDir, fingerprintPath } from './config.js';
 import { AuditLog } from './audit.js';
 import { TouchIdApprover } from './approval/touchid.js';
+import { TRUSTED_HELPER_PATH } from './approval/trusted-helper.js';
 import { TelegramApprover } from './approval/telegram.js';
 import { resolveApprover } from './approval/resolve.js';
 import type { ApprovalProvider } from './approval/types.js';
@@ -124,7 +124,7 @@ export function buildServer(deps: { backend: VaultBackend; projectDir: string })
         const config = loadConfig();
         approver = resolveApprover({
           approvers: [
-            new TouchIdApprover({ helperPath: join(homedir(), '.config', 'vaultic', 'vaultic-auth-helper') }),
+            new TouchIdApprover({ helperPath: TRUSTED_HELPER_PATH }),
             new TelegramApprover({
               botToken: credentials.telegramBotToken,
               allowedUserId: config.approval?.telegramAllowedUserId,

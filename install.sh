@@ -19,8 +19,11 @@ readonly CODEX_HOOKS="$CODEX_DIR/hooks.json"
 readonly SKILL_SRC="$REPO/skill/vaultic"
 readonly SKILL_DEST="$HOME/.claude/skills/vaultic"
 readonly HELPER_SRC="$REPO/helpers/touchid/vaultic-auth-helper"
-readonly HELPER_DEST_DIR="$HOME/.config/vaultic"
+readonly HELPER_DEST_DIR="/usr/local/libexec/vaultic"
 readonly HELPER_DEST="$HELPER_DEST_DIR/vaultic-auth-helper"
+readonly LEGACY_HELPER="$HOME/.config/vaultic/vaultic-auth-helper"
+readonly HELPER_SUDO_MKDIR="sudo install -d -o root -g wheel -m 755 $HELPER_DEST_DIR"
+readonly HELPER_SUDO_INSTALL="sudo install -o root -g wheel -m 755 $HELPER_SRC $HELPER_DEST_DIR/"
 readonly PRE_HOOK_CMD="node $REPO/hooks/vaultic-pretooluse.mjs"
 readonly SS_HOOK_CMD="node $REPO/hooks/vaultic-sessionstart.mjs"
 readonly PRE_HOOK_MARKER="vaultic-pretooluse.mjs"
@@ -298,15 +301,22 @@ install_touchid_helper() {
     return
   fi
   if (( DRY_RUN )); then
-    dry "çalıştırılacak: bash helpers/touchid/build.sh; kopyalanacak: $HELPER_DEST (dizin 700, binary 755)"
-    return
+    dry "çalıştırılacak: bash helpers/touchid/build.sh; sudo çalıştırılmaz, kurulum komutları yazdırılır"
+  else
+    bash "$REPO/helpers/touchid/build.sh"
+    info "yardımcı derlendi: $HELPER_SRC"
   fi
-  bash "$REPO/helpers/touchid/build.sh"
-  mkdir -p "$HELPER_DEST_DIR"
-  chmod 700 "$HELPER_DEST_DIR"
-  cp "$HELPER_SRC" "$HELPER_DEST"
-  chmod 755 "$HELPER_DEST"
-  info "yardımcı kuruldu: $HELPER_DEST"
+  print_helper_install_steps
+}
+
+print_helper_install_steps() {
+  info "Broker reveal onayı ve hook yalnız root sahipli $HELPER_DEST yardımcısına güvenir."
+  info "Kurmak için şu iki komutu kendin çalıştır (sudo gerekir, install.sh çalıştırmaz):"
+  info "  $HELPER_SUDO_MKDIR"
+  info "  $HELPER_SUDO_INSTALL"
+  if [[ -e "$LEGACY_HELPER" ]]; then
+    info "Eski kopya $LEGACY_HELPER artık güvenilmiyor ve kullanılmıyor; silebilirsin."
+  fi
 }
 
 # -------------------------------------------------------------------- Codex

@@ -75,6 +75,8 @@ outgoing HTTPS requests at the network boundary, with egress filtering. Constrai
 
 **Approval + audit**: a reveal request triggers Touch ID locally (macOS, via a small Swift helper —
 [`helpers/touchid/README.md`](helpers/touchid/README.md)) or a Telegram bot message remotely.
+Locally, the broker only trusts the root-owned helper at `/usr/local/libexec/vaultic/vaultic-auth-helper`;
+without it a Touch ID reveal is denied.
 Approval yields the value exactly once; every request, decision, and `vault_run` invocation is
 appended to `~/.config/vaultic/audit.jsonl`.
 
@@ -143,12 +145,14 @@ them matters for your threat model, account for it before relying on vaultic.
   (non-macOS hosts, remote Codex sessions, a missing install) no exception can be granted and the
   call is denied. There is no Telegram remote approval on this path, and the helper must answer
   within the hook's own timeout window or the call is denied.
-- **The hook only trusts a root-owned helper.** It runs `/usr/local/libexec/vaultic/vaultic-auth-helper`
+- **The hook and the broker only trust a root-owned helper.** Both the `#vaultic:allow` override and
+  the broker's Touch ID approval for `vault_reveal_request` run `/usr/local/libexec/vaultic/vaultic-auth-helper`
   (a fixed path; no environment override) only when the file and every ancestor directory are
-  owned by root, are not symlinks and are not group/world-writable. The user-owned copy in
-  `~/.config/vaultic` that the broker uses is deliberately **not** trusted, because an agent can
-  plant a fake helper there (the protected-path check is string-based and can be evaded by an
-  obfuscated path). Until the helper is installed at the root-owned path, every override is denied:
+  owned by root, are not symlinks and are not group/world-writable. A user-owned copy (such as the
+  old `~/.config/vaultic/vaultic-auth-helper`) is **not** used by either, because an agent can plant
+  a fake helper there (the protected-path check is string-based and can be evaded by an obfuscated
+  path). Until the helper is installed at the root-owned path, every override and every Touch ID
+  reveal is denied (`install.sh` prints these commands but never runs `sudo`):
   `sudo install -d -o root -g wheel -m 755 /usr/local/libexec/vaultic` and then
   `sudo install -o root -g wheel -m 755 helpers/touchid/vaultic-auth-helper /usr/local/libexec/vaultic/`.
 - **The fingerprint guard is token-based.** Tool input is split into tokens and each token's salted
