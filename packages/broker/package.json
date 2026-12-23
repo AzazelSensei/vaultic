@@ -11,7 +11,7 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "engines": {
-    "node": ">=20.10"
+    "node": ">=22.15"
   },
   "dependencies": {
     "@infisical/sdk": "^5.0.2",

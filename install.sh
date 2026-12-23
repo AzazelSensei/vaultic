@@ -8,8 +8,8 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-readonly MIN_NODE_MAJOR=20
-readonly MIN_NODE_MINOR=10
+readonly MIN_NODE_MAJOR=22
+readonly MIN_NODE_MINOR=15
 readonly LOCAL_BIN="$HOME/.local/bin"
 readonly CLI_ENTRY="$REPO/packages/cli/dist/index.js"
 readonly BROKER_ENTRY="$REPO/packages/broker/dist/server.js"
@@ -81,14 +81,14 @@ parse_args() {
 
 check_node() {
   command -v node >/dev/null 2>&1 \
-    || die "node bulunamadı. Node.js >= ${MIN_NODE_MAJOR}.${MIN_NODE_MINOR} kur: https://nodejs.org veya 'nvm install 20'"
+    || die "node bulunamadı. Node.js >= ${MIN_NODE_MAJOR}.${MIN_NODE_MINOR} kur: https://nodejs.org veya 'nvm install 22'"
   local version major minor
   version="$(node --version)"
   version="${version#v}"
   major="${version%%.*}"
   minor="${version#*.}"; minor="${minor%%.*}"
   if (( major < MIN_NODE_MAJOR )) || { (( major == MIN_NODE_MAJOR )) && (( minor < MIN_NODE_MINOR )); }; then
-    die "node v$version çok eski; en az v${MIN_NODE_MAJOR}.${MIN_NODE_MINOR} gerekli. 'nvm install 20' veya https://nodejs.org"
+    die "node v$version çok eski; en az v${MIN_NODE_MAJOR}.${MIN_NODE_MINOR} gerekli. 'nvm install 22' veya https://nodejs.org"
   fi
   info "node v$version OK"
 }
