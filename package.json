@@ -2,7 +2,7 @@
   "name": "ai-credentials-vault",
   "private": true,
   "engines": {
-    "node": ">=20.10"
+    "node": ">=22.15"
   },
   "scripts": {
     "build": "pnpm -r build",

@@ -39,7 +39,7 @@ describe('runSet ref-parse-first', () => {
       ref: VALID_REF,
       prompt,
       deps: {
-        backend: { setSecret } as never,
+        backend: { hasSecret: vi.fn().mockResolvedValue(false), setSecret } as never,
         fingerprint,
         audit: { record } as never,
       },

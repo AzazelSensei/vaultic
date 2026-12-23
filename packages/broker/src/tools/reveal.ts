@@ -28,6 +28,8 @@ export async function vaultSetRequest(args: { ref: string }): Promise<{ instruct
   return {
     instruction:
       `Ask the user to run \`vaultic set ${args.ref}\` in their own terminal. ` +
+      'It creates the secret when it is missing and replaces the value when it already exists ' +
+      '(the prompt announces the overwrite first). ' +
       'The value is entered by the human via hidden prompt; the AI never sees it.',
   };
 }

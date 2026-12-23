@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env -S node --use-system-ca
 import { Command } from 'commander';
 import { registerLogin } from './commands/login.js';
 import { registerLink } from './commands/link.js';
