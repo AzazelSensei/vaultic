@@ -64,6 +64,13 @@ done < "$ENV_FILE"
 `vaultic set` also fingerprints each value, so the PreToolUse hook will block it if it ever
 reappears in a tool call. Never widen this loop to print `$val`.
 
+**Re-running the loop does not overwrite.** A key that already exists in the vault reports `FAILED`:
+a piped value never replaces an existing secret unless `--overwrite` is passed, so a stale `.env`
+cannot silently clobber a value rotated in the vault. To re-sync on purpose, confirm with the user
+which keys the `.env` should win for, then run those keys through the loop with
+`vaultic set --overwrite "vault://<ws>/<repo>/prod/$key"`. Keys with an empty or
+whitespace-only value still fail when the secret exists — such a value never replaces one.
+
 ## Step 4 — Write the manifest (references only)
 Generate `.aiv.yaml` in the repo from the KEY NAMES (no values), mapping each imported key to its
 `vault://` ref, and ensure `.env` is gitignored:

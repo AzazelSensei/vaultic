@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 const MAX_DETAIL_LENGTH = 200;
 
 export interface AuditEvent {
-  action: 'reveal' | 'run' | 'set' | 'check' | 'list';
+  action: 'reveal' | 'run' | 'set' | 'update' | 'check' | 'list';
   ref?: string;
   decision?: 'approved' | 'denied' | 'timeout';
   channel?: 'touchid' | 'telegram' | 'none';

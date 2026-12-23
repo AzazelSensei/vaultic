@@ -81,7 +81,10 @@ Approval yields the value exactly once; every request, decision, and `vault_run`
 appended to `~/.config/vaultic/audit.jsonl`.
 
 **vaultic CLI** is the human side: `login`, `link`, `init`, `check`, `set`, `share`, `run`. Secret
-values are only ever entered by a human at a hidden terminal prompt (`vaultic set`).
+values are only ever entered by a human at a hidden terminal prompt (`vaultic set`). The same
+command rotates a secret: when the ref already exists it announces the overwrite before the prompt
+and prints `Updated <ref>` (a new key prints `Set <ref>`). A piped value replaces an existing secret
+only with `--overwrite`, and an empty or whitespace-only value never does.
 
 **Hooks + skill** wire the discipline into Claude Code (and Codex): a SessionStart hook announces
 the manifest status, a PreToolUse hook blocks tool calls containing known secret values
@@ -119,7 +122,7 @@ From Claude Code (or any MCP host), the broker exposes six tools:
 - `vault_ref` — build a `vault://` reference string for code/config. No values.
 - `vault_run` — run a command with secrets injected into the child env; output redacted.
 - `vault_reveal_request` — last resort: one-time value, only after Touch ID / Telegram approval; audited.
-- `vault_set_request` — instructs the agent to ask the human to run `vaultic set`; the AI never collects the value.
+- `vault_set_request` — for a missing secret or one whose value must change: instructs the agent to ask the human to run `vaultic set`; the AI never collects the value.
 
 ## Security model
 

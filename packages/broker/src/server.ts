@@ -144,7 +144,7 @@ export function buildServer(deps: { backend: VaultBackend; projectDir: string })
     'vault_set_request',
     {
       description:
-        'Request creation of a new secret. The HUMAN enters the value via `vaultic set` in their terminal — never paste values here.',
+        'Request that a secret be created, or that an existing one get a new value (rotation, expired password). The HUMAN enters the value via `vaultic set` in their terminal — never paste values here.',
       inputSchema: { ref: z.string() },
     },
     async (args) => {
